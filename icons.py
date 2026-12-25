@@ -463,27 +463,39 @@ T568B = [
 ]
 
 
-def rj45(pins: Sequence[tuple[Colour, Colour]]) -> Image.Image:
-    """a plug that points to the left, contacts facing you, pins from top to bottom"""
-    im = Image.new("RGBA", (38, 20))
+def rj45(d: Draw) -> None:
+    d.polygon([(15, 3), (18, 3), (22, 5), (22, 8), (18, 10), (15, 10)], D, K)  # boot
+    d.line([19, 5, 19, 8], K)
+    d.rectangle([0, 1, 15, 12], "#d8ecec", K)  # clear body
+    for i, (colour, stripe) in enumerate(reversed(T568B)):  # contacts up, so pin 1 is at the bottom
+        for x in range(6, 15):
+            d.point((x, 3 + i), stripe if x % 4 < 2 else colour)
+        d.line([1, 3 + i, 5, 3 + i], "#ffd040" if i % 2 else "#c09000")  # gold contact
+
+
+def db9(d: Draw) -> None:
+    d.polygon([(8, 1), (15, 1), (20, 4), (20, 9), (15, 12), (8, 12)], "#80c0ff", K)  # hood
+    d.line([9, 2, 15, 2], W)
+    for y in (1, 11):
+        d.rectangle([3, y, 7, y + 1], D)  # thumb screws
+        d.line([3, y, 3, y + 1], K)
+    d.rectangle([0, 3, 6, 10], G, K)  # metal shell
+    d.line([1, 4, 5, 4], W)
+    for y in (6, 8):
+        d.point([(2, y), (4, y)], K)
+    d.rectangle([6, 0, 8, 13], G, K)
+
+
+def console_cable() -> Image.Image:
+    """DB9 on the left, RJ45 on the right"""
+    im = Image.new("RGBA", (74, 14))
     d = ImageDraw.Draw(im)
-    d.rectangle([26, 6, 37, 13], BLUE, K)  # cable
-    d.line([27, 7, 37, 7], "#8080ff")
-    d.line([37, 7, 37, 12], BLUE)
-    d.point((37, 7), "#8080ff")
-    d.polygon([(23, 3), (26, 3), (32, 5), (32, 14), (26, 16), (23, 16)], D, K)  # boot
-    d.line([24, 4, 26, 4], G)
-    for x in (27, 29):
-        d.line([x, 6, x, 13], K)
-    d.rectangle([0, 0, 23, 19], "#d8ecec", K)  # clear body
-    for i, (colour, stripe) in enumerate(pins):
-        y = 2 + i * 2
-        for x in range(7, 23):
-            d.point((x, y), stripe if x % 4 < 2 else colour)
-        d.line([1, y, 6, y], "#ffd040")  # gold contact
-        d.line([1, y + 1, 6, y + 1], OLIVE)
-        d.line([7, y + 1, 22, y + 1], "#90a8a8")
-    d.line([1, 1, 22, 1], W)
+    rj45(d)
+    im = im.transpose(Image.Transpose.ROTATE_180)
+    d = ImageDraw.Draw(im)
+    d.rectangle([12, 5, 51, 8], "#80c0ff", K)
+    d.line([12, 6, 50, 6], W)
+    db9(d)
     return im
 
 
@@ -524,10 +536,7 @@ def main() -> None:
     readme, site = map(Path, sys.argv[1:])
     poster("#000000", "#ffffff").save(readme / "light.png", optimize=True)
     poster("#ffffff", "#0d1117").save(readme / "dark.png", optimize=True)
-    # Seen from the same side, a straight cable has pin 1 at the bottom left and at the top right.
-    rj45(T568B[::-1]).save(site / "rj45-left.png", optimize=True)
-    right = rj45(T568B).transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    right.save(site / "rj45-right.png", optimize=True)
+    console_cable().save(site / "console-cable.png", optimize=True)
     wallpaper().save(site / "wallpaper.png", optimize=True)
     badge(Icon("", fedora, ""), ["Made on", "Fedora"]).save(
         site / "made-on-fedora.png", optimize=True
