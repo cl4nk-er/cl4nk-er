@@ -297,6 +297,47 @@ def fedora(d: Draw) -> None:
     d.polygon([(7, 16), (13, 18), (19, 18), (25, 16), (26, 20), (20, 22), (12, 22), (6, 20)], K)
 
 
+def house(d: Draw) -> None:
+    d.rectangle([21, 4, 24, 12], MAROON, K)
+    d.polygon([(16, 3), (2, 16), (30, 16)], RED, K)
+    d.line([15, 6, 7, 14], "#ff8080")
+    d.rectangle([6, 16, 26, 28], "#ffffc0", K)
+    d.rectangle([9, 19, 14, 23], CYAN, K)
+    d.rectangle([18, 19, 23, 28], OLIVE, K)
+    d.point((21, 24), YEL)
+    d.line([1, 29, 30, 29], GREEN, 2)
+
+
+def folder(d: Draw) -> None:
+    d.polygon([(2, 8), (4, 6), (12, 6), (14, 9), (27, 9), (27, 26), (2, 26)], OLIVE, K)
+    d.rectangle([6, 4, 23, 16], W, K)
+    for y in (7, 10):
+        d.line([9, y, 20, y], D)
+    d.polygon([(2, 26), (6, 13), (30, 13), (27, 26)], YEL, K)
+    d.line([7, 14, 28, 14], "#ffffc0")
+
+
+def globe(d: Draw) -> None:
+    d.ellipse([3, 3, 28, 28], BLUE, K)
+    d.polygon([(8, 7), (14, 5), (17, 8), (14, 12), (12, 17), (7, 14), (5, 12)], LIME)
+    d.polygon([(18, 14), (25, 12), (26, 17), (22, 24), (18, 22), (16, 17)], LIME)
+    d.polygon([(8, 20), (13, 21), (13, 25), (10, 24)], GREEN)
+    d.line([9, 7, 12, 6], W)
+    d.arc([3, 3, 28, 28], 20, 80, NAVY, 2)
+    d.ellipse([3, 3, 28, 28], None, K)
+
+
+def gamepad(d: Draw) -> None:
+    d.line([16, 11, 16, 7, 24, 7, 24, 2], K, 2)
+    d.rounded_rectangle([1, 11, 30, 26], 6, G, K)
+    d.line([6, 12, 25, 12], W)
+    d.line([6, 25, 25, 25], D)
+    d.rectangle([8, 15, 10, 22], K)
+    d.rectangle([5, 17, 13, 20], K)
+    d.ellipse([18, 18, 22, 22], RED, K)
+    d.ellipse([24, 15, 28, 19], RED, K)
+
+
 class Icon(NamedTuple):
     name: str
     draw: Callable[[Draw], None]
@@ -319,6 +360,14 @@ ICONS = [
     Icon("reversing", reversing, "Reverse\nengineering"),
     Icon("automation", automation, "Automation"),
     Icon("fedora", fedora, "Fedora 45"),
+]
+
+# only for the homepage
+SITE_ICONS = [
+    Icon("house", house, "about"),
+    Icon("folder", folder, "projects"),
+    Icon("globe", globe, "github"),
+    Icon("gamepad", gamepad, "assaultcube-internal-linux"),
 ]
 
 
@@ -347,11 +396,29 @@ def poster(ink: Colour, paper: Colour) -> Image.Image:
     return im.resize((im.width * 4, im.height * 4), Image.Resampling.NEAREST)
 
 
+def cable() -> Image.Image:
+    """a patch cable as divider line"""
+    im = Image.new("RGBA", (260, 10))
+    d = ImageDraw.Draw(im)
+    d.rectangle([18, 3, 241, 6], BLUE, K)
+    d.line([19, 4, 240, 4], "#8080ff")
+    for plug in (0, 1):
+        d.rectangle([1, 1, 12, 8], "#e0f0f0", K)
+        for y in (3, 4, 5, 6):
+            d.line([2, y, 6, y], ORANGE if y % 2 else GREEN)
+        d.rectangle([12, 2, 19, 7], D, K)
+        if plug == 0:
+            im = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            d = ImageDraw.Draw(im)
+    return im
+
+
 def main() -> None:
     readme, site = map(Path, sys.argv[1:])
     poster("#000000", "#ffffff").save(readme / "light.png", optimize=True)
     poster("#ffffff", "#0d1117").save(readme / "dark.png", optimize=True)
-    for icon in ICONS:
+    cable().save(site / "cable.png", optimize=True)
+    for icon in ICONS + SITE_ICONS:
         pic, pd = new()
         icon.draw(pd)
         pic.save(site / f"{icon.name}.png", optimize=True)
