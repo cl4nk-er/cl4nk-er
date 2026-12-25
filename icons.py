@@ -330,10 +330,10 @@ def font(name: str, size: int) -> ImageFont.FreeTypeFont:
     )
 
 
-def poster(ink: Colour) -> Image.Image:
+def poster(ink: Colour, paper: Colour) -> Image.Image:
     """the whole README picture: name on top, 5 x 3 icons, one piece"""
     col = 84
-    im = Image.new("RGBA", (col * 5, 240))
+    im = Image.new("RGBA", (col * 5, 240), paper)
     d = ImageDraw.Draw(im)
     d.fontmode = "1"
     d.text((col * 5 // 2, 18), "cl4nk-er", ink, font("Serif-Bold", 32), "mm")
@@ -349,8 +349,8 @@ def poster(ink: Colour) -> Image.Image:
 
 def main() -> None:
     readme, site = map(Path, sys.argv[1:])
-    poster("#000000").save(readme / "light.png", optimize=True)
-    poster("#ffffff").save(readme / "dark.png", optimize=True)
+    poster("#000000", "#ffffff").save(readme / "light.png", optimize=True)
+    poster("#ffffff", "#0d1117").save(readme / "dark.png", optimize=True)
     for icon in ICONS:
         pic, pd = new()
         icon.draw(pd)
