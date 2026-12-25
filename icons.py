@@ -388,34 +388,39 @@ class Icon(NamedTuple):
     label: str
 
 
+# grouped, and A to Z inside each group
 ICONS = [
-    Icon("fortinet", fortinet, "Fortinet"),
-    Icon("mikrotik", mikrotik, "MikroTik"),
-    Icon("lancom", lancom, "LANCOM"),
-    Icon("unifi", unifi, "UniFi"),
-    Icon("cisco", cisco, "Cisco"),
+    # network
     Icon("aruba", aruba, "Aruba"),
-    Icon("alcatel", alcatel, "Alcatel"),
+    Icon("cisco", cisco, "Cisco"),
+    Icon("fortinet", fortinet, "Fortinet"),
+    Icon("lancom", lancom, "LANCOM\nSystems"),
+    Icon("mikrotik", mikrotik, "MikroTik"),
+    Icon("unifi", unifi, "Ubiquiti\nUniFi"),
+    # phones
+    Icon("alcatel", alcatel, "Alcatel-Lucent\nEnterprise"),
     Icon("innovaphone", innovaphone, "innovaphone"),
-    Icon("proxmox", proxmox, "Proxmox"),
+    # virtual machines
+    Icon("hyperv", hyperv, "Microsoft\nHyper-V"),
+    Icon("proxmox", proxmox, "Proxmox VE"),
     Icon("vmware", vmware, "VMware"),
-    Icon("hyperv", hyperv, "Hyper-V"),
+    # at home
+    Icon("automation", automation, "Automation"),
+    Icon("fedora", fedora, "Fedora Linux"),
     Icon("homelab", homelab, "Homelab"),
     Icon("reversing", reversing, "Reverse\nengineering"),
-    Icon("automation", automation, "Automation"),
-    Icon("fedora", fedora, "Fedora 45"),
 ]
 
 # only for the homepage
 SITE_ICONS = [
-    Icon("house", house, "about"),
-    Icon("folder", folder, "projects"),
-    Icon("globe", globe, "github"),
+    Icon("house", house, "About"),
+    Icon("folder", folder, "Projects"),
+    Icon("globe", globe, "GitHub"),
     Icon("gamepad", gamepad, "assaultcube-internal-linux"),
     Icon("nas", nas, "NAS"),
     Icon("router", router, "RB5009"),
-    Icon("computer", computer, "computer"),
-    Icon("construction", construction, "work in progress"),
+    Icon("computer", computer, "Computer"),
+    Icon("construction", construction, "Work in progress"),
 ]
 
 
@@ -430,12 +435,12 @@ def font(name: str, size: int) -> ImageFont.FreeTypeFont:
 def poster(ink: Colour, paper: Colour) -> Image.Image:
     """the whole README picture: name on top, 5 x 3 icons, one piece"""
     col = 84
-    im = Image.new("RGBA", (col * 5, 240), paper)
+    im = Image.new("RGBA", (col * 5, 252), paper)
     d = ImageDraw.Draw(im)
     d.fontmode = "1"
     d.text((col * 5 // 2, 18), "cl4nk-er", ink, font("Serif-Bold", 32), "mm")
     for i, icon in enumerate(ICONS):
-        x, y = i % 5 * col, 46 + i // 5 * 64
+        x, y = i % 5 * col, 46 + i // 5 * 68
         pic, pd = new()
         icon.draw(pd)
         im.alpha_composite(pic, (x + (col - 32) // 2, y))
@@ -444,20 +449,74 @@ def poster(ink: Colour, paper: Colour) -> Image.Image:
     return im.resize((im.width * 4, im.height * 4), Image.Resampling.NEAREST)
 
 
-def cable() -> Image.Image:
-    """a patch cable as divider line"""
-    im = Image.new("RGBA", (260, 10))
+# T568B, pin 1 to 8. The striped wires have white as second colour.
+BROWN = "#804000"
+T568B = [
+    (ORANGE, W),
+    (ORANGE, ORANGE),
+    (GREEN, W),
+    (BLUE, BLUE),
+    (BLUE, W),
+    (GREEN, GREEN),
+    (BROWN, W),
+    (BROWN, BROWN),
+]
+
+
+def rj45(pins: Sequence[tuple[Colour, Colour]]) -> Image.Image:
+    """a plug that points to the left, contacts facing you, pins from top to bottom"""
+    im = Image.new("RGBA", (38, 20))
     d = ImageDraw.Draw(im)
-    d.rectangle([18, 3, 241, 6], BLUE, K)
-    d.line([19, 4, 240, 4], "#8080ff")
-    for plug in (0, 1):
-        d.rectangle([1, 1, 12, 8], "#e0f0f0", K)
-        for y in (3, 4, 5, 6):
-            d.line([2, y, 6, y], ORANGE if y % 2 else GREEN)
-        d.rectangle([12, 2, 19, 7], D, K)
-        if plug == 0:
-            im = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-            d = ImageDraw.Draw(im)
+    d.rectangle([26, 6, 37, 13], BLUE, K)  # cable
+    d.line([27, 7, 37, 7], "#8080ff")
+    d.line([37, 7, 37, 12], BLUE)
+    d.point((37, 7), "#8080ff")
+    d.polygon([(23, 3), (26, 3), (32, 5), (32, 14), (26, 16), (23, 16)], D, K)  # boot
+    d.line([24, 4, 26, 4], G)
+    for x in (27, 29):
+        d.line([x, 6, x, 13], K)
+    d.rectangle([0, 0, 23, 19], "#d8ecec", K)  # clear body
+    for i, (colour, stripe) in enumerate(pins):
+        y = 2 + i * 2
+        for x in range(7, 23):
+            d.point((x, y), stripe if x % 4 < 2 else colour)
+        d.line([1, y, 6, y], "#ffd040")  # gold contact
+        d.line([1, y + 1, 6, y + 1], OLIVE)
+        d.line([7, y + 1, 22, y + 1], "#90a8a8")
+    d.line([1, 1, 22, 1], W)
+    return im
+
+
+def wallpaper() -> Image.Image:
+    """background tile: traces on a circuit board, tiles in both directions"""
+    im = Image.new("RGB", (64, 64), TEAL)
+    d = ImageDraw.Draw(im)
+    trace = "#007474"
+    d.line([0, 12, 20, 12, 28, 20, 28, 44, 36, 52, 63, 52], trace)
+    d.line([63, 12, 63, 12], trace)
+    d.line([0, 52, 10, 52, 14, 56, 14, 63], trace)
+    d.line([14, 0, 14, 5], trace)
+    d.line([44, 0, 44, 24, 52, 32, 63, 32], trace)
+    d.line([0, 32, 12, 32], trace)
+    d.line([44, 58, 44, 63], trace)
+    for x, y in ((14, 6), (13, 32), (44, 57)):
+        d.ellipse([x - 2, y - 2, x + 2, y + 2], TEAL, trace)
+    return im
+
+
+def badge(icon: Icon, lines: Sequence[str]) -> Image.Image:
+    """a classic 88x31 button"""
+    im = Image.new("RGBA", (88, 31), G)
+    d = ImageDraw.Draw(im)
+    d.fontmode = "1"
+    d.line([0, 30, 0, 0, 87, 0], W)
+    d.line([0, 30, 87, 30, 87, 0], K)
+    d.line([1, 29, 86, 29, 86, 1], D)
+    pic, pd = new()
+    icon.draw(pd)
+    im.alpha_composite(pic.crop((0, 2, 32, 29)), (2, 2))
+    for i, line in enumerate(lines):
+        d.text((60, 10 + i * 11), line, K, font("Sans-Regular", 10), "mm")
     return im
 
 
@@ -465,7 +524,14 @@ def main() -> None:
     readme, site = map(Path, sys.argv[1:])
     poster("#000000", "#ffffff").save(readme / "light.png", optimize=True)
     poster("#ffffff", "#0d1117").save(readme / "dark.png", optimize=True)
-    cable().save(site / "cable.png", optimize=True)
+    # Seen from the same side, a straight cable has pin 1 at the bottom left and at the top right.
+    rj45(T568B[::-1]).save(site / "rj45-left.png", optimize=True)
+    right = rj45(T568B).transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    right.save(site / "rj45-right.png", optimize=True)
+    wallpaper().save(site / "wallpaper.png", optimize=True)
+    badge(Icon("", fedora, ""), ["Made on", "Fedora"]).save(
+        site / "made-on-fedora.png", optimize=True
+    )
     for icon in ICONS + SITE_ICONS:
         pic, pd = new()
         icon.draw(pd)
