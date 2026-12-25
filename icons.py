@@ -1,4 +1,4 @@
-"""Pixel icons, 32x32, drawn on the old 16 colour palette (plus one orange).
+"""Pixel icons, 32x32, drawn on the old 16 colour palette (plus a few in-betweens).
 
 usage: python icons.py README_DIR SITE_IMG_DIR     (needs Pillow)
 """
@@ -11,6 +11,7 @@ K, D, G, W = "#000000", "#808080", "#c0c0c0", "#ffffff"
 RED, MAROON, YEL, OLIVE = "#ff0000", "#800000", "#ffff00", "#808000"
 LIME, GREEN, CYAN, TEAL = "#00ff00", "#008000", "#00ffff", "#008080"
 BLUE, NAVY, ORANGE = "#0000ff", "#000080", "#ff8000"
+PURPLE, PLUM = "#800080", "#c060c0"
 
 
 def new():
@@ -89,6 +90,50 @@ def cisco(d):
         for k in range(5):
             d.rectangle([3 + k * 3, y + 3, 4 + k * 3, y + 5], K)
         leds(d, 20, y + 3, (LIME, (YEL, LIME, LIME)[i]))
+
+
+def aruba(d):
+    # radio waves above a square access point
+    for r in (13, 9, 5):
+        d.arc([15 - r, 13 - r, 16 + r, 14 + r], 215, 325, K, 3)
+        d.arc([16 - r, 14 - r, 15 + r, 13 + r], 217, 323, ORANGE)
+    slab(d, 2, 17, 25, 13, 3, W, W, G)
+    d.rectangle([3, 26, 25, 28], ORANGE)
+    d.line([3, 25, 25, 25], G)
+    leds(d, 5, 20, (LIME, LIME, YEL))
+
+
+def alcatel(d):
+    # desk telephone
+    d.polygon([(7, 13), (24, 13), (29, 24), (29, 29), (2, 29), (2, 24)], PURPLE, K)
+    d.line([8, 14, 23, 14], PLUM)
+    d.line([7, 15, 3, 24], PLUM)
+    d.line([3, 26, 28, 26], "#400040")
+    d.polygon([(5, 4), (26, 4), (30, 8), (30, 13), (23, 13), (22, 9), (9, 9), (8, 13), (1, 13), (1, 8)], PURPLE, K)
+    d.line([6, 5, 25, 5], PLUM)
+    d.line([5, 6, 3, 8], PLUM)
+    d.ellipse([9, 13, 22, 25], W, K)
+    for x, y in ((15, 15), (18, 16), (20, 18), (18, 22), (15, 23), (12, 22), (10, 19), (11, 16)):
+        d.rectangle([x, y, x + 1, y + 1], K)
+    d.rectangle([15, 18, 16, 20], PURPLE)
+
+
+def innovaphone(d):
+    # IP phone: handset on the left, display and keys on the right
+    d.polygon([(5, 6), (28, 6), (30, 29), (3, 29)], "#404040", K)
+    d.line([12, 7, 27, 7], D)
+    d.rectangle([12, 9, 26, 16], "#80ffc0", K)
+    d.line([14, 11, 21, 11], GREEN)
+    d.line([14, 13, 24, 13], GREEN)
+    for r in range(3):
+        for c in range(4):
+            d.rectangle([13 + c * 4, 19 + r * 3, 14 + c * 4, 20 + r * 3], W if c < 3 else LIME if r == 0 else G)
+    d.rectangle([2, 3, 9, 10], D, K)
+    d.rectangle([2, 22, 9, 29], D, K)
+    d.rectangle([3, 9, 7, 23], D, K)
+    d.line([4, 5, 4, 27], G)
+    d.line([4, 9, 6, 9], D)
+    d.rectangle([5, 8, 6, 24], D)
 
 
 def proxmox(d):
@@ -202,7 +247,9 @@ def fedora(d):
 
 ICONS = [
     ("fortinet", fortinet, "Fortinet"), ("mikrotik", mikrotik, "MikroTik"), ("lancom", lancom, "LANCOM"),
-    ("unifi", unifi, "UniFi"), ("cisco", cisco, "Cisco"), ("proxmox", proxmox, "Proxmox"),
+    ("unifi", unifi, "UniFi"), ("cisco", cisco, "Cisco"),
+    ("aruba", aruba, "Aruba / HPE"), ("alcatel", alcatel, "Alcatel"), ("innovaphone", innovaphone, "innovaphone"),
+    ("proxmox", proxmox, "Proxmox"),
     ("vmware", vmware, "VMware"), ("hyperv", hyperv, "Hyper-V\n(sadly)"), ("homelab", homelab, "Homelab"),
     ("reversing", reversing, "Reverse\nengineering"), ("automation", automation, "Automation"),
     ("fedora", fedora, "Fedora 45"),
@@ -214,14 +261,14 @@ def font(name, size):
 
 
 def poster(ink):
-    """the whole README picture: name on top, 6 x 2 icons, one piece"""
-    col = 70
-    im = Image.new("RGBA", (col * 6, 176))
+    """the whole README picture: name on top, 5 x 3 icons, one piece"""
+    col = 84
+    im = Image.new("RGBA", (col * 5, 240))
     d = ImageDraw.Draw(im)
     d.fontmode = "1"
-    d.text((col * 3, 18), "cl4nk-er", ink, font("Serif-Bold", 32), "mm")
+    d.text((col * 5 // 2, 18), "cl4nk-er", ink, font("Serif-Bold", 32), "mm")
     for i, (_, draw, label) in enumerate(ICONS):
-        x, y = i % 6 * col, 46 + i // 6 * 64
+        x, y = i % 5 * col, 46 + i // 5 * 64
         pic, pd = new()
         draw(pd)
         im.alpha_composite(pic, (x + (col - 32) // 2, y))
