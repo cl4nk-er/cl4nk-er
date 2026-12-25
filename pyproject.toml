@@ -1,0 +1,17 @@
+[project]
+name = "icons"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = ["pillow"]
+
+[dependency-groups]
+dev = ["mypy", "ruff"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["ANN", "B", "E", "F", "I", "N", "PTH", "RUF", "SIM", "UP"]
+
+[tool.mypy]
+strict = true
