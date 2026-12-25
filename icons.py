@@ -297,36 +297,6 @@ def fedora(d: Draw) -> None:
     d.polygon([(7, 16), (13, 18), (19, 18), (25, 16), (26, 20), (20, 22), (12, 22), (6, 20)], K)
 
 
-def house(d: Draw) -> None:
-    d.rectangle([21, 4, 24, 12], MAROON, K)
-    d.polygon([(16, 3), (2, 16), (30, 16)], RED, K)
-    d.line([15, 6, 7, 14], "#ff8080")
-    d.rectangle([6, 16, 26, 28], "#ffffc0", K)
-    d.rectangle([9, 19, 14, 23], CYAN, K)
-    d.rectangle([18, 19, 23, 28], OLIVE, K)
-    d.point((21, 24), YEL)
-    d.line([1, 29, 30, 29], GREEN, 2)
-
-
-def folder(d: Draw) -> None:
-    d.polygon([(2, 8), (4, 6), (12, 6), (14, 9), (27, 9), (27, 26), (2, 26)], OLIVE, K)
-    d.rectangle([6, 4, 23, 16], W, K)
-    for y in (7, 10):
-        d.line([9, y, 20, y], D)
-    d.polygon([(2, 26), (6, 13), (30, 13), (27, 26)], YEL, K)
-    d.line([7, 14, 28, 14], "#ffffc0")
-
-
-def globe(d: Draw) -> None:
-    d.ellipse([3, 3, 28, 28], BLUE, K)
-    d.polygon([(8, 7), (14, 5), (17, 8), (14, 12), (12, 17), (7, 14), (5, 12)], LIME)
-    d.polygon([(18, 14), (25, 12), (26, 17), (22, 24), (18, 22), (16, 17)], LIME)
-    d.polygon([(8, 20), (13, 21), (13, 25), (10, 24)], GREEN)
-    d.line([9, 7, 12, 6], W)
-    d.arc([3, 3, 28, 28], 20, 80, NAVY, 2)
-    d.ellipse([3, 3, 28, 28], None, K)
-
-
 def gamepad(d: Draw) -> None:
     d.line([16, 11, 16, 7, 24, 7, 24, 2], K, 2)
     d.rounded_rectangle([1, 11, 30, 26], 6, G, K)
@@ -413,9 +383,6 @@ ICONS = [
 
 # only for the homepage
 SITE_ICONS = [
-    Icon("house", house, "About"),
-    Icon("folder", folder, "Projects"),
-    Icon("globe", globe, "GitHub"),
     Icon("gamepad", gamepad, "assaultcube-internal-linux"),
     Icon("nas", nas, "NAS"),
     Icon("router", router, "RB5009"),
@@ -449,70 +416,11 @@ def poster(ink: Colour, paper: Colour) -> Image.Image:
     return im.resize((im.width * 4, im.height * 4), Image.Resampling.NEAREST)
 
 
-# T568B, pin 1 to 8. The striped wires have white as second colour.
-BROWN = "#804000"
-T568B = [
-    (ORANGE, W),
-    (ORANGE, ORANGE),
-    (GREEN, W),
-    (BLUE, BLUE),
-    (BLUE, W),
-    (GREEN, GREEN),
-    (BROWN, W),
-    (BROWN, BROWN),
-]
-
-
-def rj45(d: Draw) -> None:
-    d.polygon([(15, 3), (18, 3), (22, 5), (22, 8), (18, 10), (15, 10)], D, K)  # boot
-    d.line([19, 5, 19, 8], K)
-    d.rectangle([0, 1, 15, 12], "#d8ecec", K)  # clear body
-    for i, (colour, stripe) in enumerate(reversed(T568B)):  # contacts up, so pin 1 is at the bottom
-        for x in range(6, 15):
-            d.point((x, 3 + i), stripe if x % 4 < 2 else colour)
-        d.line([1, 3 + i, 5, 3 + i], "#ffd040" if i % 2 else "#c09000")  # gold contact
-
-
-def db9(d: Draw) -> None:
-    d.polygon([(8, 1), (15, 1), (20, 4), (20, 9), (15, 12), (8, 12)], "#80c0ff", K)  # hood
-    d.line([9, 2, 15, 2], W)
-    for y in (1, 11):
-        d.rectangle([3, y, 7, y + 1], D)  # thumb screws
-        d.line([3, y, 3, y + 1], K)
-    d.rectangle([0, 3, 6, 10], G, K)  # metal shell
-    d.line([1, 4, 5, 4], W)
-    for y in (6, 8):
-        d.point([(2, y), (4, y)], K)
-    d.rectangle([6, 0, 8, 13], G, K)
-
-
-def console_cable() -> Image.Image:
-    """DB9 on the left, RJ45 on the right"""
-    im = Image.new("RGBA", (74, 14))
-    d = ImageDraw.Draw(im)
-    rj45(d)
-    im = im.transpose(Image.Transpose.ROTATE_180)
-    d = ImageDraw.Draw(im)
-    d.rectangle([12, 5, 51, 8], "#80c0ff", K)
-    d.line([12, 6, 50, 6], W)
-    db9(d)
-    return im
-
-
-def wallpaper() -> Image.Image:
-    """background tile: traces on a circuit board, tiles in both directions"""
-    im = Image.new("RGB", (64, 64), TEAL)
-    d = ImageDraw.Draw(im)
-    trace = "#007474"
-    d.line([0, 12, 20, 12, 28, 20, 28, 44, 36, 52, 63, 52], trace)
-    d.line([63, 12, 63, 12], trace)
-    d.line([0, 52, 10, 52, 14, 56, 14, 63], trace)
-    d.line([14, 0, 14, 5], trace)
-    d.line([44, 0, 44, 24, 52, 32, 63, 32], trace)
-    d.line([0, 32, 12, 32], trace)
-    d.line([44, 58, 44, 63], trace)
-    for x, y in ((14, 6), (13, 32), (44, 57)):
-        d.ellipse([x - 2, y - 2, x + 2, y + 2], TEAL, trace)
+def bar() -> Image.Image:
+    """white to black in 32 steps, one pixel each, stretched by the page"""
+    im = Image.new("L", (32, 1))
+    for x in range(32):
+        im.putpixel((x, 0), 255 - x * 255 // 31)
     return im
 
 
@@ -536,8 +444,7 @@ def main() -> None:
     readme, site = map(Path, sys.argv[1:])
     poster("#000000", "#ffffff").save(readme / "light.png", optimize=True)
     poster("#ffffff", "#0d1117").save(readme / "dark.png", optimize=True)
-    console_cable().save(site / "console-cable.png", optimize=True)
-    wallpaper().save(site / "wallpaper.png", optimize=True)
+    bar().save(site / "bar.png", optimize=True)
     badge(Icon("", fedora, ""), ["Made on", "Fedora"]).save(
         site / "made-on-fedora.png", optimize=True
     )
