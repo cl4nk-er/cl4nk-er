@@ -338,6 +338,50 @@ def gamepad(d: Draw) -> None:
     d.ellipse([24, 15, 28, 19], RED, K)
 
 
+def nas(d: Draw) -> None:
+    slab(d, 2, 9, 23, 20, 5, "#404040", D, K)
+    for x in (4, 9, 14, 19):
+        d.rectangle([x, 12, x + 3, 25], D, K)
+        d.line([x + 1, 14, x + 1, 23], G)
+        d.point((x + 1, 27), LIME)
+
+
+def router(d: Draw) -> None:
+    slab(d, 1, 16, 26, 10, 4, "#404040", D, K)
+    for i in range(8):
+        x = 3 + i % 4 * 4
+        y = 18 + i // 4 * 3
+        d.rectangle([x, y, x + 2, y + 1], YEL if i == 5 else G)
+    d.rectangle([20, 18, 24, 22], K, G)
+    leds(d, 6, 13, [LIME, LIME, CYAN], 5)
+
+
+def computer(d: Draw) -> None:
+    slab(d, 1, 5, 17, 14, 3, G, W, D)
+    d.rectangle([3, 7, 15, 16], NAVY, K)
+    d.line([5, 9, 9, 9], LIME)
+    d.line([5, 11, 12, 11], LIME)
+    d.line([5, 13, 7, 13], LIME)
+    d.rectangle([7, 20, 13, 22], D, K)
+    slab(d, 21, 8, 7, 19, 3, G, W, D)
+    d.line([23, 11, 26, 11], K)
+    d.point((24, 23), LIME)
+    d.rectangle([1, 24, 18, 28], G, K)
+    d.line([3, 26, 16, 26], D)
+
+
+def construction(d: Draw) -> None:
+    d.polygon([(16, 1), (31, 16), (16, 31), (1, 16)], YEL, K)
+    d.polygon([(16, 4), (28, 16), (16, 28), (4, 16)], None, K)
+    d.ellipse([15, 8, 18, 11], K)
+    d.line([16, 12, 13, 18], K, 3)
+    d.line([13, 18, 16, 22], K, 2)
+    d.line([12, 18, 9, 22], K, 2)
+    d.line([15, 13, 20, 17], K, 2)
+    d.line([18, 13, 22, 21], OLIVE)
+    d.polygon([(20, 22), (22, 19), (25, 22)], K)
+
+
 class Icon(NamedTuple):
     name: str
     draw: Callable[[Draw], None]
@@ -368,6 +412,10 @@ SITE_ICONS = [
     Icon("folder", folder, "projects"),
     Icon("globe", globe, "github"),
     Icon("gamepad", gamepad, "assaultcube-internal-linux"),
+    Icon("nas", nas, "NAS"),
+    Icon("router", router, "RB5009"),
+    Icon("computer", computer, "computer"),
+    Icon("construction", construction, "work in progress"),
 ]
 
 
